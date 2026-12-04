@@ -15,7 +15,7 @@ def read_input(filename, robot_positions):
         robot_positions.append(np.array([int(j) for j in filereader.readline().split()]))
 
     grid = []
-    grid_file_input = filereader.readlines()[num_robots+1:]
+    grid_file_input = filereader.readlines()
     for i in range(0, len(grid_file_input)): # iterating row by row in the file
         grid_row=[]
         for j in grid_file_input[i].strip(): # adding each element in the column of the file
