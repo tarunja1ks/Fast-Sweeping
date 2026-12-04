@@ -1,0 +1,8 @@
+maps/valid_1_factory_floor.txt
+maps/valid_2_rooms_and_doorways.txt
+maps/error_1_bad_file_format.txt
+maps/error_2_not_rectangular.txt
+maps/error_3_value_not_0_or_1.txt
+maps/error_4_robot_in_wall.txt
+maps/error_5_robot_outside_map.txt
+maps/error_6_cells_cant_be_cleaned.txt
