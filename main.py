@@ -22,8 +22,8 @@ def read_input(filename, robot_positions):
             grid_row.append(int(j))
         grid_row = np.array(grid_row)
         grid.append(grid_row)
-    grid=np.array(grid)
-
+    grid=np.array(grid, dtype=float) # converting to float since fast sweeping uses np.inf(only works in float arrays)
+    filereader.close()
     return grid
 
 robot_positions=[]
