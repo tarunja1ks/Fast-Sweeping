@@ -14,7 +14,7 @@ class regions:
             t = min(min_vert_cell, min_hor_cell) + time_one_cell
         else:
             # two sided so we come in at a diagonal blending both axis
-            t = (min_vert_cell **2 + min_hor_cell **2 ) ** 0.5 + time_one_cell # blending both using pythageorean theorem
+            t = (min_vert_cell + min_hor_cell + (2 * time_one_cell ** 2 - (min_vert_cell - min_hor_cell) ** 2) ** 0.5)/2 # blending both using pythageorean theorem
         return t
 
     def get_neighbhors(self, value_grid, row, col): # getting the neighbhoring cells
@@ -43,7 +43,8 @@ class regions:
         value_grid[tuple(robot_pos)] = 0
         grid_rows = value_grid.shape[0]
         grid_cols = value_grid.shape[1]
-        while(updated_grid):
+        max_allowed_iterations = 100 # this is to make sure we dont go crazy on compute time
+        while(updated_grid and max_allowed_iterations < 100):
             updated_grid = False
             # top left corner(left to right then top to bottom)
             topleft_index = np.array([0,0])
@@ -51,6 +52,8 @@ class regions:
             col_start_index = topleft_index[1]
             for row in range(row_start_index, grid_rows):
                 for col in range(col_start_index, grid_cols):
+                    if(grid[row][col] == 0): # checking if the current cell is 0 speed meaning its an obstacle
+                        continue
                     vertical_cells_value, horizontal_cells_value = self.get_neighbhors(value_grid, row, col)
                     new_value = self.update_cell(vertical_cells_value, horizontal_cells_value)
                     if( new_value < value_grid[row][col]):
@@ -61,7 +64,9 @@ class regions:
             row_start_index = top_right_index[0]
             col_start_index = top_right_index[1]
             for row in range(row_start_index, grid_rows):
-                for col in range(col_start_index, 0, -1):
+                for col in range(col_start_index, -1, -1):
+                    if(grid[row][col] == 0): # checking if the current cell is 0 speed meaning its an obstacle
+                        continue
                     vertical_cells_value, horizontal_cells_value = self.get_neighbhors(value_grid, row, col)
                     new_value = self.update_cell(vertical_cells_value, horizontal_cells_value)
                     if( new_value < value_grid[row][col]):
@@ -71,8 +76,10 @@ class regions:
             bottom_left_index = np.array([value_grid.shape[0]-1, 0])
             row_start_index = bottom_left_index[0]
             col_start_index = bottom_left_index[1]
-            for row in range(row_start_index, 0, -1):
+            for row in range(row_start_index, -1, -1):
                 for col_start_index in range(col_start_index, grid_cols):
+                    if(grid[row][col] == 0): # checking if the current cell is 0 speed meaning its an obstacle
+                        continue
                     vertical_cells_value, horizontal_cells_value = self.get_neighbhors(value_grid, row, col)
                     new_value = self.update_cell(vertical_cells_value, horizontal_cells_value)
                     if( new_value < value_grid[row][col]):
@@ -82,13 +89,16 @@ class regions:
             bottom_right_index = value_grid.shape-np.array([1,1]) # subtracting the 1,1 to make it zero index
             row_start_index = bottom_right_index[0]
             col_start_index = bottom_right_index[1]
-            for row in range(row_start_index, 0, -1):
-                for col_start_index in range(col_start_index, 0, -1):
+            for row in range(row_start_index, -1, -1):
+                for col_start_index in range(col_start_index, -1, -1):
+                    if(grid[row][col] == 0): # checking if the current cell is 0 speed meaning its an obstacle
+                        continue
                     vertical_cells_value, horizontal_cells_value = self.get_neighbhors(value_grid, row, col)
                     new_value = self.update_cell(vertical_cells_value, horizontal_cells_value)
                     if( new_value < value_grid[row][col]):
                         value_grid[row][col] = new_value
                         updated_grid = True
+            max_allowed_iterations += 1
 
         return value_grid
 
@@ -106,17 +116,20 @@ class regions:
         
     def move_robots(self, labels, robot_positions): # moving the robots to the centers
         robot_index = 0
+        moved = False
         new_robot_positions = []
         for robot_pos in robot_positions:
             region_cells = np.argwhere(labels == robot_index) # we get the index of the cells where the robot is minimum cost to go there
             if(len(region_cells) == 0): # this means there is no cells for it to go to that is optimal
                 new_robot_positions.append(robot_pos)
+                robot_index += 1
                 continue
             center = region_cells.mean(axis = 0) # we find the center by doing the mean of the cell indexes going down each cell(just 2 values for each) since axis is 0
             dists = ((region_cells - center) ** 2).sum(axis = 1) # doing the euclidean distance from each cell to the center then summing up the a^2+b^2 for euclidean through axis = 1
-            closest_cell= region_cells(np.argmin(dists)) # finding the index of the closest cell(we dont take the center cell since we want a cell not in obstacle and that isnt some decimal and is owned by the robot)
+            closest_cell= region_cells[np.argmin(dists)] # finding the index of the closest cell(we dont take the center cell since we want a cell not in obstacle and that isnt some decimal and is owned by the robot)
             new_robot_pos = (int(closest_cell[0]), int(closest_cell[1])) # this is the closest center cell the robot can go to
             if(not(np.array_equal(new_robot_pos, robot_pos))): # comparing if the robots around center position is diff from its current position
                 moved = True
             new_robot_positions.append(new_robot_pos) # adding it as the next positions for the robot to go to
             robot_index += 1
+        return np.array(new_robot_positions), moved
