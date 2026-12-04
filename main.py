@@ -1,7 +1,10 @@
-import matplotlib
+import sys
 import numpy as np
-from PIL import Image
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation, PillowWriter
 
+from regions import regions
+from pathplanner import pathplanner
 
 def read_input(filename, robot_positions):
 

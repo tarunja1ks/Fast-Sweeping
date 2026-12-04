@@ -44,7 +44,8 @@ class regions:
         grid_rows = value_grid.shape[0]
         grid_cols = value_grid.shape[1]
         max_allowed_iterations = 100 # this is to make sure we dont go crazy on compute time
-        while(updated_grid and max_allowed_iterations < 100):
+        iteration_count = 0
+        while(updated_grid and iteration_count < 100):
             updated_grid = False
             # top left corner(left to right then top to bottom)
             topleft_index = np.array([0,0])
@@ -77,7 +78,7 @@ class regions:
             row_start_index = bottom_left_index[0]
             col_start_index = bottom_left_index[1]
             for row in range(row_start_index, -1, -1):
-                for col_start_index in range(col_start_index, grid_cols):
+                for col in range(col_start_index, grid_cols):
                     if(grid[row][col] == 0): # checking if the current cell is 0 speed meaning its an obstacle
                         continue
                     vertical_cells_value, horizontal_cells_value = self.get_neighbhors(value_grid, row, col)
@@ -90,7 +91,7 @@ class regions:
             row_start_index = bottom_right_index[0]
             col_start_index = bottom_right_index[1]
             for row in range(row_start_index, -1, -1):
-                for col_start_index in range(col_start_index, -1, -1):
+                for col in range(col_start_index, -1, -1):
                     if(grid[row][col] == 0): # checking if the current cell is 0 speed meaning its an obstacle
                         continue
                     vertical_cells_value, horizontal_cells_value = self.get_neighbhors(value_grid, row, col)
@@ -98,7 +99,7 @@ class regions:
                     if( new_value < value_grid[row][col]):
                         value_grid[row][col] = new_value
                         updated_grid = True
-            max_allowed_iterations += 1
+            iteration_count += 1
 
         return value_grid
 
